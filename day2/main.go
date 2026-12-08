@@ -19,19 +19,21 @@ type Robot struct {
 	position string;
 }
 
-const landbase = "roygbv"
+const landbase string = "roygbv"
 
 func (r *Robot) Navigate(target rune) int {
 	fmt.Println("[ROBOT] navigating to " + string(target));
 
 	landscape := r.position + landbase
-	if target == rune(landscape[0]) { return 6; }
-
+	fmt.Println("[ROBOT] surveying landscape: " + landscape);
 	index := strings.IndexRune(landscape, target);
-	if index == -1 {
-		return 0;
-	}
-	r.position = landscape[index:strings.Index(landscape, "v")];
+	fmt.Printf("[ROBOT] found target at index %d\n", index);
+	if index == 0 { return 6; }
+	if index == -1 { return 0; }
+	trimPoint := strings.Index(landscape, "v") + 1;
+	if trimPoint < index { trimPoint = strings.LastIndex(landscape, "v") + 1; }
+	r.position = landscape[index:trimPoint];
+	fmt.Printf("[ROBOT] set new position %s\n", r.position);
 	return index;
 }
 
@@ -48,16 +50,16 @@ func main() {
 	scanner := bufio.NewScanner(bytes.NewReader(data));
 	scanner.Split(bufio.ScanRunes);
 
-	r := &Robot{position: "roygbv"}; 
+	r := &Robot{position: landbase}; 
 	sum := 0;
 	for {
 		if (!scanner.Scan()) {
 			check(scanner.Err());
 			break;
 		}
-
 		sum += r.Navigate([]rune(scanner.Text())[0]) // gotta convert it to a rune in a really funky way
 		fmt.Printf("[DBG] current sum: %d\n", sum);
+		fmt.Printf("[DBG] position: %s\n", r.position);
 	}
 	fmt.Printf("[SYS] sum is %d\n", sum);
 }
